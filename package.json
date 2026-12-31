@@ -1,0 +1,27 @@
+{
+	"name": "tier-list-bases",
+	"version": "1.0.0",
+	"description": "Ranks the notes in a Base as a tier list. Drag a card to another row to change its tier property.",
+	"main": "main.js",
+	"scripts": {
+		"dev": "node esbuild.config.mjs",
+		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+		"test": "esbuild tiers.ts images.ts match.ts tmdb.ts fetcher.ts layout.ts --outdir=build-test --format=esm --bundle --out-extension:.js=.mjs --external:obsidian --log-level=warning && node tests/run.mjs",
+		"version": "node version-bump.mjs && git add manifest.json versions.json"
+	},
+	"keywords": [
+		"obsidian",
+		"bases",
+		"tier-list"
+	],
+	"author": "Harry Brown",
+	"license": "MIT",
+	"devDependencies": {
+		"@types/node": "^16.11.6",
+		"builtin-modules": "3.3.0",
+		"esbuild": "0.17.3",
+		"obsidian": "^1.16.0",
+		"tslib": "2.4.0",
+		"typescript": "4.7.4"
+	}
+}

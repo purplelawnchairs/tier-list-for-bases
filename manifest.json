@@ -1,0 +1,10 @@
+{
+	"id": "tier-list-bases",
+	"name": "Tier List for Bases",
+	"version": "1.0.0",
+	"minAppVersion": "1.11.4",
+	"description": "Ranks the notes in a Base as a tier list. Drag a card to another row to change its tier property.",
+	"author": "Harry Brown",
+	"authorUrl": "https://github.com/purplelawnchairs",
+	"isDesktopOnly": false
+}

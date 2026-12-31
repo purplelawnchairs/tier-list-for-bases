@@ -1,0 +1,301 @@
+/* Tier List for Bases. All colours come from Obsidian variables so the view follows the
+   active theme. */
+
+.tier-list-view {
+	--tier-list-gap: var(--size-4-2);
+	width: 100%;
+	height: 100%;
+	overflow-x: hidden;
+	/* In an embedded Base the parent has no definite height, so this grows to fit its content
+	   and the note around it scrolls instead. */
+	overflow-y: auto;
+	background-color: var(--background-primary);
+}
+
+/* Poster bar */
+
+.tier-list-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--size-4-2);
+	padding: var(--size-4-2);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+/* Rows */
+
+.tier-list-row {
+	display: flex;
+	min-height: calc(var(--tier-list-card-width) * 0.75);
+	border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.tier-list-label {
+	display: flex;
+	flex: 0 0 88px;
+	align-items: center;
+	justify-content: center;
+	padding: var(--size-4-1);
+	background-color: var(--background-secondary);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	font-weight: var(--font-semibold);
+	text-align: center;
+	overflow-wrap: anywhere;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+/* Dark text on every hue, in both themes: the palette is mid-toned throughout, and white
+   is unreadable on its yellow, green and cyan. */
+.tier-list-row.is-tier > .tier-list-label {
+	background-color: var(--tier-list-color);
+	color: rgba(0, 0, 0, 0.88);
+	font-size: var(--font-ui-larger);
+}
+
+.tier-list-cards {
+	display: flex;
+	flex: 1 1 0;
+	flex-wrap: wrap;
+	align-content: flex-start;
+	align-items: flex-start;
+	gap: var(--tier-list-gap);
+	min-width: 0;
+	padding: var(--tier-list-gap);
+}
+
+.tier-list-row.is-target > .tier-list-cards {
+	background-color: var(--background-modifier-hover);
+	box-shadow: inset 0 0 0 2px var(--interactive-accent);
+}
+
+/* Cards */
+
+.tier-list-card {
+	position: relative;
+	width: var(--tier-list-card-width);
+	max-width: 100%;
+	border-radius: var(--radius-s);
+	cursor: pointer;
+	/* A long press lifts the card, so the system's own responses to one are turned off. */
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+}
+
+.tier-list-card:focus-visible {
+	outline: 2px solid var(--interactive-accent);
+	outline-offset: 2px;
+}
+
+.tier-list-frame {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	aspect-ratio: 2 / 3;
+	overflow: hidden;
+	border-radius: var(--radius-s);
+	background-color: var(--background-secondary);
+	box-shadow: inset 0 0 0 1px var(--background-modifier-border);
+}
+
+.tier-list-card:hover > .tier-list-frame {
+	box-shadow: 0 0 0 2px var(--background-modifier-border-hover);
+}
+
+.tier-list-frame > img {
+	display: none;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	pointer-events: none;
+}
+
+.tier-list-card.has-image .tier-list-frame > img {
+	display: block;
+}
+
+.tier-list-title {
+	display: -webkit-box;
+	overflow: hidden;
+	margin: var(--size-4-1);
+	color: var(--text-normal);
+	font-size: var(--font-ui-smaller);
+	line-height: var(--line-height-tight);
+	text-align: center;
+	overflow-wrap: anywhere;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 6;
+}
+
+.tier-list-card.has-image .tier-list-title,
+.tier-list-caption {
+	display: none;
+}
+
+/* A title card already shows its title, so only images are given a caption. */
+.has-captions .tier-list-card.has-image > .tier-list-caption {
+	display: -webkit-box;
+	overflow: hidden;
+	margin-top: var(--size-2-1);
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	line-height: var(--line-height-tight);
+	text-align: center;
+	overflow-wrap: anywhere;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+}
+
+/* With images off there is nothing to give a 2:3 shape to. */
+.is-text-only .tier-list-frame {
+	aspect-ratio: auto;
+	min-height: 40px;
+}
+
+.is-text-only .tier-list-row {
+	min-height: 56px;
+}
+
+/* The unmatched value of a card in the Other row. */
+.tier-list-value {
+	overflow: hidden;
+	margin-top: var(--size-2-1);
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	text-align: center;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tier-list-flag {
+	position: absolute;
+	top: var(--size-2-1);
+	right: var(--size-2-1);
+	display: flex;
+	padding: 2px;
+	border-radius: var(--radius-s);
+	background-color: var(--background-primary);
+	color: var(--text-warning);
+	--icon-size: var(--icon-xs);
+}
+
+/* Dragging */
+
+.tier-list-view.is-dragging,
+.tier-list-view.is-dragging .tier-list-card {
+	cursor: grabbing;
+}
+
+.tier-list-card.is-lifted {
+	opacity: 0.35;
+}
+
+.tier-list-ghost {
+	position: fixed;
+	z-index: var(--layer-dragged-item);
+	margin: 0;
+	opacity: 0.95;
+	pointer-events: none;
+	transform: var(--tier-list-drag, none) scale(1.06);
+}
+
+.tier-list-ghost > .tier-list-frame {
+	box-shadow: var(--shadow-l), 0 0 0 2px var(--interactive-accent);
+}
+
+@container (max-width: 480px) {
+	.tier-list-label {
+		flex-basis: 48px;
+	}
+}
+
+/* Modals and settings */
+
+.tier-list-counts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-4-6);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.tier-list-count {
+	color: var(--text-normal);
+	font-size: var(--font-ui-larger);
+	font-weight: var(--font-semibold);
+}
+
+.tier-list-search {
+	display: flex;
+	gap: var(--size-4-2);
+}
+
+.tier-list-search > input {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.tier-list-status {
+	margin: var(--size-4-2) 0;
+	color: var(--text-muted);
+}
+
+.tier-list-films {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-4-1);
+}
+
+.tier-list-films > button.tier-list-film {
+	display: block;
+	width: 100%;
+	height: auto;
+	padding: var(--size-4-2) var(--size-4-3);
+	text-align: start;
+	white-space: normal;
+}
+
+.tier-list-film-name {
+	display: flex;
+	flex-wrap: wrap;
+	column-gap: var(--size-4-2);
+	font-weight: var(--font-semibold);
+}
+
+.tier-list-film-detail,
+.tier-list-film-overview {
+	color: var(--text-muted);
+	font-weight: var(--font-normal);
+}
+
+.tier-list-film-overview {
+	margin-top: var(--size-2-1);
+	font-size: var(--font-ui-smaller);
+	line-height: var(--line-height-normal);
+}
+
+.tier-list-setting-warning {
+	padding-bottom: var(--size-4-3);
+	color: var(--text-warning);
+	font-size: var(--font-ui-smaller);
+}
+
+.tier-list-credit {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-4-2);
+	margin-top: var(--size-4-8);
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+/* TMDB requires its logo to be less prominent than the plugin's own name. */
+.tier-list-credit > img {
+	align-self: flex-start;
+	height: 11px;
+}

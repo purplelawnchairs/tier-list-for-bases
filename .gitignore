@@ -1,0 +1,12 @@
+node_modules/
+main.js
+build-test/
+*.js.map
+data.json
+.DS_Store
+
+# Never commit a vault used for testing, or anything downloaded from TMDB.
+test-vault/
+plugin_test_vault/
+.obsidian/
+tmdb-movie-*
