@@ -258,7 +258,8 @@ export class PosterService implements PosterStore {
 
 	/** Fetch posters for these notes. Returns null when a fetch is already running. */
 	async run(jobs: NoteJob[], signal: AbortSignal): Promise<RunResult | null> {
-		if (this.running) return null;
+		// A view can outlive the plugin that made it, when the plugin is updated or turned off.
+		if (this.running || this.lifetime.signal.aborted) return null;
 		const abort = new AbortController();
 		const onAbort = () => abort.abort();
 		signal.addEventListener('abort', onAbort);

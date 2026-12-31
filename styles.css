@@ -12,6 +12,11 @@
 	background-color: var(--background-primary);
 }
 
+/* Obsidian's floating navigation bar covers the end of the view on a phone. */
+.is-phone .workspace-leaf-content[data-type="bases"] .tier-list-view {
+	padding-bottom: var(--size-4-8);
+}
+
 /* Poster bar */
 
 .tier-list-bar {
@@ -214,8 +219,18 @@
 }
 
 @container (max-width: 480px) {
+	.tier-list-row {
+		--tier-list-gap: var(--size-4-1);
+	}
+
 	.tier-list-label {
 		flex-basis: 48px;
+	}
+
+	/* Sideways, since "Unranked" would otherwise break in the middle of the word. */
+	.tier-list-row:not(.is-tier) > .tier-list-label > span {
+		writing-mode: vertical-rl;
+		transform: rotate(180deg);
 	}
 }
 
@@ -227,6 +242,11 @@
 	gap: var(--size-4-6);
 	color: var(--text-muted);
 	font-size: var(--font-ui-small);
+}
+
+.tier-list-modal .setting-item-heading {
+	margin-top: var(--size-4-4);
+	padding-inline: 0;
 }
 
 .tier-list-count {

@@ -1,0 +1,36 @@
+filters:
+  and:
+    - file.hasTag("movie")
+    - '!file.inFolder("templates")'
+views:
+  - type: tier-list-bases
+    name: Tier list
+    tierProperty: note.tier-list
+    tiers:
+      - S
+      - A
+      - B
+      - C
+      - D
+      - E
+      - F
+    showUnranked: true
+    showImages: true
+    imageProperty: note.image
+    showTitles: false
+    downloadPosters: false
+    tmdbIdProperty: note.tmdb-id
+    yearProperty: note.year
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Table
+    order:
+      - file.name
+      - tier-list
+      - rating
+      - year
+      - genre
+      - director
+      - watched
