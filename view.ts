@@ -303,7 +303,7 @@ export class TierListView extends BasesView implements HoverParent {
 		try {
 			const value = entry.getValue(prop);
 			return value && value.isTruthy() ? value.toString() : '';
-		} catch (e) {
+		} catch {
 			return '';
 		}
 	}
@@ -386,7 +386,7 @@ export class TierListView extends BasesView implements HoverParent {
 		});
 		for (const path of removed) this.elCache.delete(path);
 
-		if (focused instanceof HTMLElement && focused !== this.rootEl.ownerDocument.activeElement) {
+		if (focused?.instanceOf(HTMLElement) && focused !== this.rootEl.ownerDocument.activeElement) {
 			if (this.rootEl.contains(focused)) focused.focus({ preventScroll: true });
 		}
 	}
@@ -444,8 +444,9 @@ export class TierListView extends BasesView implements HoverParent {
 	}
 
 	private cardAt(target: EventTarget | null): Card | null {
-		if (!(target instanceof Element)) return null;
-		const path = target.closest<HTMLElement>('.tier-list-card')?.dataset.path;
+		// Not `instanceof`, which is false for elements of a pop-out window.
+		if (!target || !(target as Node).instanceOf(Element)) return null;
+		const path = (target as Element).closest<HTMLElement>('.tier-list-card')?.dataset.path;
 		return path ? this.cards.get(path) ?? null : null;
 	}
 
@@ -486,7 +487,7 @@ export class TierListView extends BasesView implements HoverParent {
 		const name = this.propertyName(KEY_TIER, DEFAULT_TIER);
 		const previous = this.writes.get(path) ?? Promise.resolve();
 		const write = previous.then(() =>
-			this.app.fileManager.processFrontMatter(file, (frontmatter) => {
+			this.app.fileManager.processFrontMatter(file, (frontmatter: Record<string, unknown>) => {
 				frontmatter[propertyKey(frontmatter, name)] = value;
 			})
 		);
@@ -502,7 +503,7 @@ export class TierListView extends BasesView implements HoverParent {
 			move.written = true;
 			this.settle(file.path);
 			window.setTimeout(() => this.release(file.path, move), SETTLE_MS);
-		} catch (e) {
+		} catch {
 			this.release(file.path, move);
 			new Notice(`Could not change the tier of ${file.basename}.`);
 		} finally {
@@ -959,7 +960,7 @@ export class TierListView extends BasesView implements HoverParent {
 
 	private openModal(modal: Modal): void {
 		this.modals.add(modal);
-		const onClose = modal.onClose.bind(modal);
+		const onClose = modal.onClose.bind(modal) as () => void;
 		modal.onClose = () => {
 			this.modals.delete(modal);
 			onClose();

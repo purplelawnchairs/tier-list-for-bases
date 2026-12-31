@@ -156,7 +156,7 @@ export default class TierListPlugin extends Plugin {
 	}
 
 	private async loadSettings(): Promise<void> {
-		const saved: Partial<TierListSettings> = (await this.loadData()) ?? {};
+		const saved = ((await this.loadData()) ?? {}) as Partial<TierListSettings>;
 		this.settings = {
 			...DEFAULT_SETTINGS,
 			...saved,

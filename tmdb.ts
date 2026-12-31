@@ -17,7 +17,7 @@ export interface HttpResponse {
 	headers: Record<string, string>;
 	arrayBuffer: ArrayBuffer;
 	/** A getter in Obsidian, which throws when the body is not JSON. */
-	json: any;
+	json: unknown;
 }
 
 export type RequestFn = (request: HttpRequest) => Promise<HttpResponse>;
@@ -94,8 +94,14 @@ function headerValue(headers: Record<string, string> | undefined, name: string):
 	return key && headers ? headers[key] : null;
 }
 
-function toFilm(raw: any): Film | null {
-	if (!raw || typeof raw.id !== 'number') return null;
+/** Read an untrusted answer as fields that may hold anything, or be missing. */
+function fields(raw: unknown): Record<string, unknown> {
+	return typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
+}
+
+function toFilm(answer: unknown): Film | null {
+	const raw = fields(answer);
+	if (typeof raw.id !== 'number') return null;
 	const text = (value: unknown) => (typeof value === 'string' ? value : '');
 	return {
 		id: raw.id,
@@ -122,7 +128,7 @@ function abortable<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
 				settle();
 				resolve(value);
 			},
-			(error) => {
+			(error: Error) => {
 				settle();
 				reject(error);
 			}
@@ -131,7 +137,7 @@ function abortable<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
 }
 
 function defaultSleep(ms: number): Promise<void> {
-	return new Promise((resolve) => setTimeout(resolve, ms));
+	return new Promise((resolve) => window.setTimeout(resolve, ms));
 }
 
 export class TmdbClient {
@@ -190,10 +196,11 @@ export class TmdbClient {
 	}
 
 	private async imageConfig(signal: AbortSignal): Promise<{ base: string; sizes: string[] }> {
-		const config = (await this.getJson('/configuration', signal))?.images;
-		const base = config?.secure_base_url;
+		const config = fields(fields(await this.getJson('/configuration', signal)).images);
+		const base = config.secure_base_url;
 		if (typeof base !== 'string' || !base.startsWith('https://')) throw new FilmError('server');
-		return { base, sizes: Array.isArray(config.poster_sizes) ? config.poster_sizes : [] };
+		const sizes: unknown[] = Array.isArray(config.poster_sizes) ? config.poster_sizes : [];
+		return { base, sizes: sizes.filter((size): size is string => typeof size === 'string') };
 	}
 
 	private async searchPage(
@@ -202,25 +209,27 @@ export class TmdbClient {
 		signal: AbortSignal
 	): Promise<{ films: Film[]; pages: number }> {
 		const filter = year === null ? '' : `&primary_release_year=${year}`;
-		const body = await this.getJson(
-			`/search/movie?query=${encodeURIComponent(title)}&include_adult=false${filter}`,
-			signal
+		const body = fields(
+			await this.getJson(
+				`/search/movie?query=${encodeURIComponent(title)}&include_adult=false${filter}`,
+				signal
+			)
 		);
-		const results: unknown[] = Array.isArray(body?.results) ? body.results : [];
+		const results: unknown[] = Array.isArray(body.results) ? body.results : [];
 		const films: Film[] = [];
 		for (const result of results) {
 			const film = toFilm(result);
 			if (film) films.push(film);
 		}
-		return { films, pages: Number(body?.total_pages) || 1 };
+		return { films, pages: Number(body.total_pages) || 1 };
 	}
 
-	private async getJson(path: string, signal: AbortSignal): Promise<any> {
+	private async getJson(path: string, signal: AbortSignal): Promise<unknown> {
 		const headers = { Authorization: `Bearer ${this.token()}`, Accept: 'application/json' };
 		const response = await this.send(API_BASE + path, headers, signal);
 		try {
 			return response.json;
-		} catch (e) {
+		} catch {
 			throw new FilmError('server', response.status);
 		}
 	}

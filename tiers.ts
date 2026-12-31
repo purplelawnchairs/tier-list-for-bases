@@ -22,14 +22,13 @@ export function firstValue(raw: unknown): unknown {
 export function valueText(raw: unknown): string {
 	const value = firstValue(raw);
 	if (value === null || value === undefined) return '';
-	if (typeof value === 'object') {
-		try {
-			return JSON.stringify(value);
-		} catch (e) {
-			return '';
-		}
+	if (typeof value === 'string') return value.trim();
+	if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+	try {
+		return JSON.stringify(value) ?? '';
+	} catch {
+		return '';
 	}
-	return String(value).trim();
 }
 
 function matchKey(text: string): string {

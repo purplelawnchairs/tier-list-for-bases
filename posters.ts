@@ -225,14 +225,15 @@ export class PosterService implements PosterStore {
 
 		// A refresh replaces the file in place, so a note already pointing at it needs no
 		// write, and must not have its modified time disturbed.
-		const current = this.app.metadataCache.getFileCache(file)?.frontmatter ?? {};
+		const current: Record<string, unknown> =
+			this.app.metadataCache.getFileCache(file)?.frontmatter ?? {};
 		const currentImage = current[propertyKey(current, job.imageProperty)];
 		const pointsAt = this.resolve(currentImage, job.path).file;
 		const target = image === null ? null : this.resolve(image, job.path).file;
 		if (!job.picked && job.filmId.kind === 'valid' && target && pointsAt === target) return true;
 
 		let written = false;
-		await this.app.fileManager.processFrontMatter(file, (frontmatter) => {
+		await this.app.fileManager.processFrontMatter(file, (frontmatter: Record<string, unknown>) => {
 			const imageKey = propertyKey(frontmatter, job.imageProperty);
 			const idKey = propertyKey(frontmatter, job.idProperty);
 			if (!sameValue(frontmatter[imageKey], job.imageBefore)) return;
@@ -334,7 +335,7 @@ export class PosterService implements PosterStore {
 		const file = this.app.vault.getFileByPath(job.path);
 		if (!file) return false;
 		let written = false;
-		await this.app.fileManager.processFrontMatter(file, (frontmatter) => {
+		await this.app.fileManager.processFrontMatter(file, (frontmatter: Record<string, unknown>) => {
 			const idKey = propertyKey(frontmatter, job.idProperty);
 			if (!sameValue(frontmatter[idKey], job.idBefore)) return;
 			frontmatter[idKey] = id;
@@ -401,7 +402,8 @@ export class PosterService implements PosterStore {
 		const names = new Set(['image', ...this.settings().imageProperties]);
 		const notes: Array<{ note: TFile; name: string; before: unknown; poster: TFile }> = [];
 		for (const note of this.app.vault.getMarkdownFiles()) {
-			const frontmatter = this.app.metadataCache.getFileCache(note)?.frontmatter;
+			const frontmatter: Record<string, unknown> | undefined =
+				this.app.metadataCache.getFileCache(note)?.frontmatter;
 			if (!frontmatter) continue;
 			names.forEach((name) => {
 				const before = frontmatter[propertyKey(frontmatter, name)];
@@ -417,7 +419,7 @@ export class PosterService implements PosterStore {
 			const path = file.path;
 			try {
 				await this.app.fileManager.trashFile(file);
-			} catch (e) {
+			} catch {
 				// Counted below with files the user chose to keep when Obsidian asked.
 			}
 			if (this.app.vault.getFileByPath(path)) {
@@ -431,11 +433,11 @@ export class PosterService implements PosterStore {
 		for (const { note, name, before, poster } of notes) {
 			if (!gone.has(poster)) continue;
 			try {
-				await this.app.fileManager.processFrontMatter(note, (frontmatter) => {
+				await this.app.fileManager.processFrontMatter(note, (frontmatter: Record<string, unknown>) => {
 					const key = propertyKey(frontmatter, name);
 					if (sameValue(frontmatter[key], before)) frontmatter[key] = null;
 				});
-			} catch (e) {
+			} catch {
 				failed++;
 			}
 		}

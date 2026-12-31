@@ -16,13 +16,13 @@ export class TierListSettingTab extends PluginSettingTab {
 		const { containerEl } = this;
 		containerEl.empty();
 
-		new Setting(containerEl)
-			.setName('Tier List for Bases')
-			.setDesc(
-				'Tiers, properties and card size are set per view, in the view options of each Base. ' +
-					'The settings here are only for downloading posters.'
-			)
-			.setHeading();
+		// A plain sentence, as Obsidian asks for no heading that repeats the plugin's name. The
+		// name has to be here, though: TMDB's logo below must be less prominent than it.
+		containerEl.createEl('p', {
+			text:
+				'Tier List for Bases keeps its tiers, properties and card size in the view options of ' +
+				'each Base. The settings here are only for downloading posters.',
+		});
 
 		const statusEl = createDiv({ cls: 'tier-list-setting-warning' });
 		const showStatus = () => {
