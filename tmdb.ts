@@ -139,7 +139,8 @@ export class TmdbClient {
 	private waiting: Array<() => void> = [];
 	/** Set by a 429, and honoured by every request rather than only the one refused. */
 	private pausedUntil = 0;
-	private images: { base: string; sizes: string[] } | null = null;
+	/** Asked for once a session. A promise, so that films fetched together share one answer. */
+	private images: Promise<{ base: string; sizes: string[] }> | null = null;
 
 	constructor(
 		private request: RequestFn,
@@ -176,16 +177,23 @@ export class TmdbClient {
 
 	async poster(posterPath: string, size: string, signal: AbortSignal): Promise<ArrayBuffer> {
 		if (!this.images) {
-			const config = (await this.getJson('/configuration', signal))?.images;
-			const base = config?.secure_base_url;
-			if (typeof base !== 'string' || !base.startsWith('https://')) throw new FilmError('server');
-			this.images = { base, sizes: Array.isArray(config.poster_sizes) ? config.poster_sizes : [] };
+			this.images = this.imageConfig(signal);
+			// A failure is not remembered, or one bad moment would last the session.
+			this.images.catch(() => (this.images = null));
 		}
-		const url = `${this.images.base}${pickSize(this.images.sizes, size)}${posterPath}`;
+		const { base, sizes } = await this.images;
+		const url = `${base}${pickSize(sizes, size)}${posterPath}`;
 		// The image host is separate and needs no credentials, so it is not sent the token.
 		const response = await this.send(url, {}, signal);
 		if (!isImageData(response.arrayBuffer)) throw new FilmError('bad-image');
 		return response.arrayBuffer;
+	}
+
+	private async imageConfig(signal: AbortSignal): Promise<{ base: string; sizes: string[] }> {
+		const config = (await this.getJson('/configuration', signal))?.images;
+		const base = config?.secure_base_url;
+		if (typeof base !== 'string' || !base.startsWith('https://')) throw new FilmError('server');
+		return { base, sizes: Array.isArray(config.poster_sizes) ? config.poster_sizes : [] };
 	}
 
 	private async searchPage(

@@ -26,6 +26,11 @@
 
 /* Rows */
 
+/* Measured itself, not the window: an embedded Base or a sidebar is narrow on a wide screen. */
+.tier-list-rows {
+	container-type: inline-size;
+}
+
 .tier-list-row {
 	display: flex;
 	min-height: calc(var(--tier-list-card-width) * 0.75);

@@ -6,7 +6,7 @@
 	"scripts": {
 		"dev": "node esbuild.config.mjs",
 		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
-		"test": "esbuild tiers.ts images.ts match.ts tmdb.ts fetcher.ts layout.ts --outdir=build-test --format=esm --bundle --out-extension:.js=.mjs --external:obsidian --log-level=warning && node tests/run.mjs",
+		"test": "esbuild tiers.ts images.ts match.ts tmdb.ts fetcher.ts layout.ts --outdir=build-test --format=esm --bundle --splitting --out-extension:.js=.mjs --external:obsidian --log-level=warning && node tests/run.mjs",
 		"version": "node version-bump.mjs && git add manifest.json versions.json"
 	},
 	"keywords": [
